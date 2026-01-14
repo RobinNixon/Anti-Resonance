@@ -44,7 +44,7 @@ This generates CSV files in `data/` with experimental results.
 
 ## Citation
 
-If you use this work, please cite the paper (see paper.pdf for full reference).
+If you use this work, please cite the paper (see anti-resonance.pdf for full reference).
 
 ## License
 
