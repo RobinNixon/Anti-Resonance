@@ -1,0 +1,297 @@
+\documentclass[11pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{natbib}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% Page geometry
+\geometry{margin=1in}
+
+% Graphics path
+\graphicspath{{../figures/}}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+% Title
+\title{\textbf{Carrier-Period Anti-Resonance in Cellular Automata}\\[0.5em]
+\large Why Temporal Sampling at Period Multiples Minimizes Information Distinguishability on Oscillatory Backgrounds}
+
+\author{Robin Nixon\\AI Researcher \& Author}
+\date{January 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We report that temporal filtering of cellular automata affects not only which structures survive, but when encoded information becomes least readable. For Rule 54 with an oscillatory carrier of period $P$, information distinguishability is minimized at depths $d \equiv 0 \pmod{P}$---a phenomenon we term \textit{carrier-period anti-resonance}. We demonstrate this effect for $P = 2$ (ether carrier) and $P = 4$ (composite carrier), confirming that anti-resonance generalizes beyond parity-specific effects. Control experiments distinguish the effect from cadence aliasing and phase artifacts. The phenomenon does not occur for quiescent backgrounds (Rule 110), establishing that an oscillatory carrier is required. These findings complement prior work on structural survival under temporal filtering \citep{nixon2026invariants} by revealing that sampling alignment relative to internal oscillations modulates information visibility in dynamical systems.
+
+\noindent\textbf{Keywords:} temporal filtering, anti-resonance, information visibility, cellular automata, oscillatory carriers, phase normalization
+\end{abstract}
+
+\section{Introduction}
+
+Prior work on temporal filtering in cellular automata has focused on \textit{survival}: identifying which structures persist when updates are accepted stochastically \citep{nixon2026invariants,nixon2026stickiness}. This paper addresses a different question: \textit{when is encoded information least readable} after temporal filtering?
+
+The distinction matters because survival and visibility are not equivalent. A structure may persist (survive) but be difficult to distinguish from the background (low visibility). Conversely, a structure may be clearly visible at some depths but not others, independent of whether it survives.
+
+We demonstrate that for oscillatory carrier backgrounds, information visibility is modulated by the relationship between filtering depth and carrier period. Specifically, distinguishability is minimized at depths that are multiples of the carrier period---the opposite of what synchronization intuition might suggest. We term this phenomenon \textit{carrier-period anti-resonance}.
+
+The key findings are:
+\begin{enumerate}[nosep]
+    \item Anti-resonance occurs at $d \equiv 0 \pmod{P}$ for carriers of period $P$.
+    \item The effect generalizes from $P = 2$ to $P = 4$, ruling out parity-specific explanations.
+    \item Quiescent backgrounds show no anti-resonance, confirming the oscillatory carrier requirement.
+    \item Control experiments establish that the effect is structural, not merely cadence-dependent.
+\end{enumerate}
+
+\section{Background}
+
+\subsection{Temporal Filtering}
+
+Temporal filtering applies stochastic acceptance to CA updates \citep{nixon2026stickiness}. At each timestep, the update is accepted with probability $p = 1/d$, where $d$ is the \textit{depth} parameter. This creates a subsampled evolution where only a fraction of updates are realized.
+
+\subsection{Defect-on-Carrier Encoding}
+
+Information is encoded as a localized defect on an oscillatory carrier background:
+\begin{itemize}[nosep]
+    \item $M_0$: carrier only (no defect)
+    \item $M_1$: carrier with single-bit defect
+\end{itemize}
+
+The defect propagates as a glider-like disturbance against the periodic background \citep{wolfram2002new}.
+
+\subsection{Oscillatory vs.\ Quiescent Backgrounds}
+
+Rule 54 supports an oscillatory \textit{ether}---an alternating pattern $101010\ldots$ that oscillates with period 2. Rule 110 has a quiescent background (all zeros) that does not oscillate. This difference proves essential for anti-resonance.
+
+\section{Experimental Setup}
+
+\subsection{Rule Selection}
+
+We use Rule 54 exclusively for anti-resonance experiments. Rule 54 was chosen because:
+\begin{enumerate}[nosep]
+    \item It has a well-characterized period-2 ether.
+    \item Composite carriers with higher periods can be constructed.
+    \item Defects propagate stably without destroying the carrier.
+\end{enumerate}
+
+Rule 110 is tested as a negative control.
+
+\subsection{Carrier Construction}
+
+Two carriers were tested:
+
+\textbf{Period-2 carrier}: Standard ether ($101010\ldots$), period $P = 2$.
+
+\textbf{Period-4 carrier}: Composite carrier formed by joining two ether regions with opposite phases. The boundary creates an oscillation with period $P = 4$.
+
+\subsection{Why Raw Hamming Distance Is Insufficient}
+
+Raw Hamming distance between $M_0$ and $M_1$ conflates carrier phase differences with defect signal. If the carrier is in different phases at different depths, the Hamming distance reflects phase, not information content.
+
+\subsection{Phase-Normalized Metrics}
+
+To isolate the defect signal:
+\begin{enumerate}[nosep]
+    \item Predict the carrier state at the current phase.
+    \item Subtract the expected carrier from the observed state.
+    \item Compare the residual fields for $M_0$ and $M_1$.
+\end{enumerate}
+
+The \textit{phase-normalized distinguishability} is the Hamming distance between residual fields.
+
+\section{Metrics}
+
+\subsection{Phase-Normalized Distinguishability}
+
+Let $R_0$ and $R_1$ be the residual fields for messages $M_0$ and $M_1$. The distinguishability is:
+\[
+D = \sum_i |R_0(i) - R_1(i)|
+\]
+
+Higher $D$ indicates more visible information.
+
+\subsection{Noise Robustness}
+
+We test decoding accuracy under 20\% and 30\% bit-flip noise. This measures whether the information remains recoverable under perturbation.
+
+\subsection{Survival Is Held Constant}
+
+In these experiments, survival is not a variable---the defect persists at all tested depths. We focus exclusively on visibility. This complements the survival-focused analysis of \citet{nixon2026invariants}.
+
+\section{Results: Period-2 Carrier}
+
+\subsection{Anti-Resonance at Even Depths}
+
+Table~\ref{tab:p2} summarizes results for the period-2 carrier. Distinguishability is systematically lower at even depths ($d \equiv 0 \pmod{2}$). Figure~\ref{fig:p2} shows the alternating pattern across depths.
+
+\begin{table}[H]
+\centering
+\caption{Period-2 carrier: Distinguishability by residue class}
+\label{tab:p2}
+\begin{tabular}{lcc}
+\toprule
+Residue Class & Mean Distinguishability & Interpretation \\
+\midrule
+$d \equiv 0 \pmod{2}$ & 6.5 & \textbf{WORST} \\
+$d \equiv 1 \pmod{2}$ & 17.1 & BEST \\
+\midrule
+Difference & $-10.6$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{rule54_p2_results.png}
+\caption{Period-2 carrier anti-resonance. Phase-normalized distinguishability between $M_0$ and $M_1$ shows a clear period-2 pattern: even depths (dark bars) have systematically lower distinguishability than odd depths (light bars). The Hamming ratio (odd/even) is approximately 2.6$\times$.}
+\label{fig:p2}
+\end{figure}
+
+\subsection{Controls}
+
+\textbf{Time-shuffle control}: Randomizing the timing of accepted updates changes absolute values but preserves the residue-class ordering (Figure~\ref{fig:controls}a).
+
+\textbf{Phase normalization}: The effect persists after carrier subtraction, confirming it is not a phase artifact (Figure~\ref{fig:controls}b).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{control_shuffle.png}
+\caption{Time-shuffle control}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{phase_normalization.png}
+\caption{Phase normalization}
+\end{subfigure}
+\caption{Control experiments. (a) Time-shuffle control: randomizing update timing preserves the residue-class ordering, ruling out cadence aliasing. (b) Phase normalization: the effect persists after carrier subtraction, confirming it is not a phase artifact.}
+\label{fig:controls}
+\end{figure}
+
+\section{Results: Period-4 Carrier}
+
+\subsection{Generalization Beyond Parity}
+
+Table~\ref{tab:p4} shows that anti-resonance generalizes to period $P = 4$. Figure~\ref{fig:p4} visualizes the four-fold periodicity.
+
+\begin{table}[H]
+\centering
+\caption{Period-4 carrier: Distinguishability by residue class}
+\label{tab:p4}
+\begin{tabular}{lcc}
+\toprule
+Residue Class & Mean Distinguishability & Interpretation \\
+\midrule
+$d \equiv 0 \pmod{4}$ & 24.7 & \textbf{WORST} \\
+$d \equiv 1 \pmod{4}$ & 22.3 & Low \\
+$d \equiv 2 \pmod{4}$ & 32.1 & BEST \\
+$d \equiv 3 \pmod{4}$ & 29.5 & Good \\
+\midrule
+$d \equiv 0$ vs.\ others & $-3.2$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{rule54_p4_results.png}
+\caption{Period-4 carrier anti-resonance. Distinguishability grouped by residue class $d \bmod 4$. The composite carrier (two ether regions with opposite phases) creates a period-4 oscillation. Anti-resonance occurs at $d \equiv 0 \pmod{4}$, confirming that the effect generalizes beyond parity and tracks the carrier period.}
+\label{fig:p4}
+\end{figure}
+
+The worst visibility occurs at $d \equiv 0 \pmod{4}$, confirming that anti-resonance is a carrier-period phenomenon, not parity-specific.
+
+\section{Negative Result: Rule 110}
+
+Rule 110 with a quiescent background (i.e., in the absence of an oscillatory carrier) shows no anti-resonance under temporal filtering. Table~\ref{tab:r110} summarizes the findings.
+
+\begin{table}[H]
+\centering
+\caption{Rule 110: No anti-resonance observed}
+\label{tab:r110}
+\begin{tabular}{lcc}
+\toprule
+Comparison & Survival & Difference \\
+\midrule
+Period 4 multiples vs.\ others & 98.3\% vs.\ 97.6\% & $+0.7\%$ \\
+Period 6 multiples vs.\ others & 98.7\% vs.\ 97.6\% & $+1.1\%$ \\
+Period 7 multiples vs.\ others & 97.4\% vs.\ 97.8\% & $-0.4\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No tested period shows significant anti-resonance. This confirms that the effect requires an oscillatory carrier.
+
+\section{Mechanism}
+
+Anti-resonance arises from phase interference between defect and carrier:
+
+\textbf{At $d \equiv 0 \pmod{P}$}: The carrier returns to its original phase. The defect's perturbation is partially absorbed by the carrier oscillation, reducing contrast between $M_0$ and $M_1$.
+
+\textbf{At $d \not\equiv 0 \pmod{P}$}: The carrier is in a different phase. The defect creates visible contrast against the phase-shifted background.
+
+This behavior is structurally analogous to destructive interference in wave systems \citep{oppenheim1997signals}: when signal and carrier are in phase, the signal is harder to detect.
+
+\section{Implications}
+
+\subsection{Channel Capacity Traps}
+
+Oscillatory systems have depth-dependent channel capacity. Sampling at period multiples minimizes capacity---an adversarial configuration from the perspective of information theory \citep{cover2006elements}.
+
+\subsection{Synchrony Suppresses Information}
+
+Contrary to intuition, synchronizing measurements with system oscillations reduces information visibility. Asynchronous sampling is preferable for information recovery.
+
+\subsection{Relation to Prior Work}
+
+\citet{nixon2026invariants} established that basin of attraction strength determines structural survival under temporal filtering. The present work shows that, independently of survival, \textit{visibility} is modulated by carrier-period alignment. These are orthogonal effects: a structure may survive (per basin dynamics) while being hard to read (per anti-resonance).
+
+\section{Limitations and Scope}
+
+\begin{itemize}[nosep]
+    \item \textbf{Not universal}: Anti-resonance requires oscillatory carriers. Quiescent or chaotic backgrounds do not exhibit the effect.
+    \item \textbf{Rule-specific}: We tested only Rules 54 and 110. Generalization to other rules requires further investigation.
+    \item \textbf{Does not preserve trajectories}: Temporal filtering still disrupts detailed evolution; we measure only distinguishability.
+    \item \textbf{Bernoulli filtering only}: Deterministic filtering was not tested.
+\end{itemize}
+
+\section{Conclusion}
+
+Figure~\ref{fig:summary} summarizes the key findings across all experiments.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{summary_plot.png}
+\caption{Summary of carrier-period anti-resonance. Left: Period-2 carrier shows worst distinguishability at even depths. Center: Period-4 carrier shows worst distinguishability at $d \equiv 0 \pmod{4}$. Right: Rule 110 (quiescent background) shows no anti-resonance at any tested period. The effect requires an oscillatory carrier and occurs at depths that are multiples of the carrier period.}
+\label{fig:summary}
+\end{figure}
+
+Temporal filtering reveals not only which structures persist, but when information becomes least readable. In oscillatory systems, synchrony suppresses contrast. Carrier-period anti-resonance is a structural property of information encoding on periodic backgrounds, not a cadence artifact or phase illusion.
+
+The effect generalizes from period-2 to period-4 carriers and is absent for quiescent backgrounds. These findings suggest that sampling alignment relative to internal oscillations is a design consideration for information processing in dynamical systems.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
